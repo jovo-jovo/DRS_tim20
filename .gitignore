@@ -1,0 +1,23 @@
+# Tajne: commituje se samo .env.example
+.env
+client/.env
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Node / React
+node_modules/
+client/dist/
+
+# Slike koje korisnici uploaduju (engine/uploads/)
+uploads/
+
+# Editor i operativni sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
