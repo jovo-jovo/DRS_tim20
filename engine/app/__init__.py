@@ -20,11 +20,13 @@ def create_app(config_class=Config):
     # Uvoz modela registruje tabele, da ih Flask-Migrate vidi.
     from app import models  # noqa: F401
     from app.api import register_blueprints
+    from app.sockets.events import register_socket_events
     from app.utils.errors import register_error_handlers
     from app.utils.jwt_callbacks import register_jwt_callbacks
 
     register_jwt_callbacks(jwt)
     register_error_handlers(app)
     register_blueprints(app)
+    register_socket_events(socketio)
 
     return app
