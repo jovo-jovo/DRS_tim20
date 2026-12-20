@@ -1,11 +1,21 @@
 from flask import jsonify
 
-from app.extensions import db
+from app.extensions import db, redis_client
 from app.models import User
 
 
+def is_token_revoked(jti):
+    """Da li je token odjavljen (jti je jedinstveni id tokena, upisan pri odjavi)."""
+    return redis_client.exists(f"jwt_block:{jti}") > 0
+
+
 def register_jwt_callbacks(jwt):
-    """Povezuje Flask-JWT-Extended sa našom bazom i formatom grešaka."""
+    """Povezuje Flask-JWT-Extended sa našom bazom, crnom listom i formatom grešaka."""
+
+    @jwt.token_in_blocklist_loader
+    def check_if_token_revoked(jwt_header, jwt_data):
+        # Za svaki zaštićeni zahtjev: odjavljen token se odbija sa 401 (revoked_token ispod)
+        return is_token_revoked(jwt_data["jti"])
 
     @jwt.user_lookup_loader
     def load_user(jwt_header, jwt_data):
