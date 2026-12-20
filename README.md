@@ -12,8 +12,6 @@ Projekat iz predmeta Distribuirani računarski sistemi (2026/2027), tim 20: Jova
 | Keš | Redis 7 (Docker) |
 | Vremenska prognoza | Open-Meteo API |
 
-Ugovor API-ja (endpointi, Socket.IO događaji, Redis ključevi) je u [docs/API.md](docs/API.md).
-
 ## Potrebno na računaru
 
 Git, Python 3.12, Node.js LTS i Docker Desktop.
