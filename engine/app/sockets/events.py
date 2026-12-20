@@ -6,6 +6,7 @@ from jwt.exceptions import PyJWTError
 from app.extensions import db
 from app.models import User
 from app.models.user import ROLE_ADMIN
+from app.utils.jwt_callbacks import is_token_revoked
 
 ADMINS_ROOM = "admins"
 
@@ -34,6 +35,10 @@ def register_socket_events(socketio):
             jwt_data = decode_token(token)  # provjerava potpis i rok važenja
         except (PyJWTError, JWTExtendedException):
             raise ConnectionRefusedError("Neispravan ili istekao token")
+
+        # decode_token ne gleda crnu listu (to rade samo dekoratori ruta), pa provjeravamo sami
+        if is_token_revoked(jwt_data["jti"]):
+            raise ConnectionRefusedError("Token više ne važi, prijavite se ponovo")
 
         user = db.session.get(User, int(jwt_data["sub"]))
         if user is None:

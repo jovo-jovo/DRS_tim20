@@ -1,7 +1,8 @@
 import math
+import time
 
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import create_access_token, current_user, get_jwt, jwt_required
 from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db, redis_client
@@ -90,6 +91,25 @@ def login():
     # identity mora biti string; uloga u tokenu služi samo klijentu za prikaz
     token = create_access_token(identity=str(user.id), additional_claims={"role": user.role})
     return jsonify({"access_token": token, "user": user.to_dict()}), 200
+
+
+@auth_bp.post("/auth/logout")
+@jwt_required()
+def logout():
+    # JWT se ne može "poništiti" na serveru, pa ga stavljamo na crnu listu u Redisu.
+    # Ključ traje tačno koliko i token: posle toga token je ionako istekao.
+    jwt_data = get_jwt()
+    seconds_left = jwt_data["exp"] - int(time.time())
+    if seconds_left > 0:
+        redis_client.set(f"jwt_block:{jwt_data['jti']}", "1", ex=seconds_left)
+    return jsonify({"message": "Odjavljeni ste"}), 200
+
+
+@auth_bp.get("/auth/me")
+@jwt_required()
+def me():
+    # current_user je učitan iz baze na osnovu tokena (vidi utils/jwt_callbacks.py)
+    return jsonify(current_user.to_dict()), 200
 
 
 def blocked_response(seconds_left):
