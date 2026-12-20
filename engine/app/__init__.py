@@ -17,6 +17,8 @@ def create_app(config_class=Config):
     # threading mod: radi bez eventlet/gevent, WebSocket preko simple-websocket
     socketio.init_app(app, async_mode="threading", cors_allowed_origins=client_url)
 
+    # Uvoz modela registruje tabele, da ih Flask-Migrate vidi.
+    from app import models  # noqa: F401
     from app.api import register_blueprints
 
     register_blueprints(app)
