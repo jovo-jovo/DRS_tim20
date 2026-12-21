@@ -1,13 +1,35 @@
-import Container from 'react-bootstrap/Container'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
+import Layout from './components/Layout'
+import AdminPage from './pages/AdminPage'
+import LocationDetailPage from './pages/LocationDetailPage'
+import LocationFormPage from './pages/LocationFormPage'
+import LocationsPage from './pages/LocationsPage'
+import LoginPage from './pages/LoginPage'
+import MyCatchesPage from './pages/MyCatchesPage'
+import NotFoundPage from './pages/NotFoundPage'
+import ProfilePage from './pages/ProfilePage'
+import RegisterPage from './pages/RegisterPage'
 
 function App() {
   return (
     <>
-      <Container as="main" className="py-4">
-        <h1>Ribolovne lokacije</h1>
-        <p className="text-secondary">Platforma za razmenu ribolovnih lokacija i ulova.</p>
-      </Container>
+      <Routes>
+        {/* Sve stranice su unutar Layout-a, pa imaju navbar */}
+        <Route element={<Layout />}>
+          <Route path="/" element={<Navigate to="/locations" replace />} />
+          <Route path="/locations" element={<LocationsPage />} />
+          <Route path="/locations/new" element={<LocationFormPage />} />
+          <Route path="/locations/:id" element={<LocationDetailPage />} />
+          <Route path="/locations/:id/edit" element={<LocationFormPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/my-catches" element={<MyCatchesPage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
 
       {/* Jedan ToastContainer za celu aplikaciju. Obaveštenje se šalje iz bilo koje
           komponente: import { toast } from 'react-toastify', pa toast.success('...') */}
