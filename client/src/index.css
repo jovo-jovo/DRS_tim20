@@ -1,5 +1,1 @@
-/* Globalni stilovi za celu aplikaciju */
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-}
+/* Naši globalni stilovi; osnovni izgled (font, margine, forme) daje Bootstrap */
