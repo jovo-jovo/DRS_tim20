@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import * as authApi from '../api/auth'
 import { setOnUnauthorized, TOKEN_KEY } from '../api/axios'
+import { socket } from '../socket'
 import { AuthContext } from './useAuth'
 
 /**
@@ -55,6 +56,15 @@ export function AuthProvider({ children }) {
       ignore = true
     }
   }, [])
+
+  // Socket.IO konekcija postoji samo dok je korisnik prijavljen. Vezana je za id
+  // i token, a ne za ceo user, da je izmena profila ne bi prekidala.
+  const userId = user?.id
+  useEffect(() => {
+    if (!userId || !token) return
+    socket.connect()
+    return () => socket.disconnect() // pri odjavi, isteku sesije ili novoj prijavi
+  }, [userId, token])
 
   /** Ako prijava ne uspe, greška ide pozivaocu (stranica Login je prikazuje). */
   async function login(email, password) {
