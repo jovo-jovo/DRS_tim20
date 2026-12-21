@@ -54,3 +54,12 @@ class User(db.Model):
             "profile_image_url": self.profile_image_url,
             "created_at": self.created_at.isoformat(),
         }
+
+    def to_short_dict(self):
+        """Javni prikaz korisnika (UserShort) uz lokaciju, komentar ili ulov."""
+        return {
+            "id": self.id,
+            "first_name": self.first_name,
+            "last_name": self.last_name,
+            "profile_image_url": self.profile_image_url,
+        }
