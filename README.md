@@ -42,6 +42,7 @@ U drugom terminalu:
 
 ```bash
 cd client
+cp .env.example .env              # Windows: copy .env.example .env
 npm install
 npm run dev                       # http://localhost:5173
 ```
