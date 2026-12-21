@@ -1,0 +1,5 @@
+/* Globalni stilovi za celu aplikaciju */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
