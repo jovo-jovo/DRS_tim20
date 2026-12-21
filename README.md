@@ -42,9 +42,14 @@ U drugom terminalu:
 
 ```bash
 cd client
+cp .env.example .env              # Windows: copy .env.example .env
 npm install
 npm run dev                       # http://localhost:5173
 ```
+
+Port 5173 je fiksan, jer engine (CORS) prima zahteve samo sa te adrese (`CLIENT_URL` u `.env`). Ako je zauzet, ugasiti program koji ga koristi.
+
+Provera klijentskog koda pre commita: `npm run lint` i `npm run build`.
 
 ## Svaki sljedeći put
 
