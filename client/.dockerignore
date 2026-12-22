@@ -1,0 +1,4 @@
+# Ne kopira se u Docker sliku
+node_modules/
+dist/
+.env

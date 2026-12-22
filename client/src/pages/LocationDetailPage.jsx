@@ -11,6 +11,7 @@ import Spinner from 'react-bootstrap/Spinner'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { deleteLocation, getLocation } from '../api/locations'
+import ForecastPanel from '../components/ForecastPanel'
 import { useAuth } from '../context/useAuth'
 import { apiErrorMessage } from '../utils/apiError'
 import { imageUrl } from '../utils/images'
@@ -138,13 +139,7 @@ function LocationDetailPage() {
         </Col>
       </Row>
 
-      {/* Mesto za prognozu (Tamara): <ForecastPanel locationId={location.id} /> */}
-      <Card className="mb-4">
-        <Card.Body>
-          <Card.Title>Prognoza za ribolov</Card.Title>
-          <Card.Text className="text-secondary mb-0">Prognoza će biti prikazana ovde.</Card.Text>
-        </Card.Body>
-      </Card>
+      <ForecastPanel locationId={location.id} />
 
       {/* Mesto za dnevnik ulova (Tamara, posle KT): <CatchList locationId={location.id} /> */}
 

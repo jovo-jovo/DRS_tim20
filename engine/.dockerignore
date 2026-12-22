@@ -1,0 +1,9 @@
+# Ne kopira se u Docker sliku
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+uploads/
+requirements-dev.txt

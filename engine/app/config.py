@@ -37,3 +37,8 @@ class Config:
 
     # Broj procesa u zajedničkom ProcessPoolExecutor-u
     WORKER_PROCESSES = int(os.getenv("WORKER_PROCESSES", "2"))
+
+    # Circuit breaker za Open-Meteo: posle toliko uzastopnih grešaka API se
+    # ne zove CB_OPEN_SECONDS sekundi
+    CB_FAILURE_THRESHOLD = int(os.getenv("CB_FAILURE_THRESHOLD", "3"))
+    CB_OPEN_SECONDS = int(os.getenv("CB_OPEN_SECONDS", "60"))
