@@ -1,4 +1,4 @@
-# Za sad samo baza i Redis; engine i client se dodaju kasnije.
+# Cela aplikacija: docker compose up --build
 # Vrijednosti ${...} se čitaju iz .env u korijenu repoa.
 services:
   db:
@@ -29,5 +29,45 @@ services:
       timeout: 3s
       retries: 10
 
+  engine:
+    build: ./engine
+    restart: unless-stopped
+    env_file: .env # JWT_SECRET_KEY, Mailtrap...
+    environment:
+      # U Dockeru se baza i Redis nalaze po imenu servisa, a ne na localhost
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379/0
+      # Sajt iz Dockera je na portu 3000, pa CORS dozvoljava tu adresu
+      CLIENT_URL: ${DOCKER_CLIENT_URL:-http://localhost:3000}
+    ports:
+      - "5000:5000"
+    volumes:
+      - uploads_data:/app/uploads # slike ostaju i posle gašenja kontejnera
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  client:
+    build:
+      context: ./client
+      args:
+        # Adresa engine-a koju koristi browser (ugrađuje se pri sklapanju sajta)
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:5000}
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      engine:
+        condition: service_healthy
+
 volumes:
   db_data:
+  uploads_data:
