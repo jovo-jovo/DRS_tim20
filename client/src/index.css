@@ -1,0 +1,17 @@
+/* Naši globalni stilovi; osnovni izgled (font, margine, forme) daje Bootstrap */
+
+/* Slike lokacija: iste visine u listi, a na detalju ograničene da ne zauzmu ceo ekran */
+.location-card-image {
+  height: 180px;
+  object-fit: cover;
+}
+
+.location-detail-image {
+  max-height: 420px;
+  object-fit: cover;
+}
+
+/* Višeredni tekst (oprema, tehnika) zadržava prelome redova koje je autor uneo */
+.text-pre-line {
+  white-space: pre-line;
+}

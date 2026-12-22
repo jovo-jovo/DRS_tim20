@@ -47,3 +47,35 @@ class Location(db.Model):
     )
 
     author = db.relationship("User")
+
+    def to_dict(self, average_rating=None, ratings_count=0):
+        """Podaci za API odgovor (objekat Location iz docs/API.md).
+
+        Prosek i broj ocena se računaju upitom nad tabelom ratings (vidi
+        api/locations.py), pa se ovde samo prosleđuju.
+        """
+        return {
+            "id": self.id,
+            "name": self.name,
+            "latitude": self.latitude,
+            "longitude": self.longitude,
+            "water_type": self.water_type,
+            "target_fish": self.target_fish,
+            "season": self.season,
+            "time_of_day": self.time_of_day,
+            "trip_duration": self.trip_duration,
+            "difficulty": self.difficulty,
+            "recommended_anglers": self.recommended_anglers,
+            "equipment": self.equipment,
+            "technique": self.technique,
+            "image_url": self.image_url,
+            "night_fishing": self.night_fishing,
+            "free": self.free,
+            "kid_friendly": self.kid_friendly,
+            "permit_required": self.permit_required,
+            "author": self.author.to_short_dict(),
+            "average_rating": average_rating,
+            "ratings_count": ratings_count,
+            "created_at": self.created_at.isoformat(),
+            "updated_at": self.updated_at.isoformat(),
+        }
