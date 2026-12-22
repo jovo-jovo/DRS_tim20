@@ -1,11 +1,88 @@
+import logging
 from datetime import datetime, timezone
 
 import requests
+
+from app.config import Config
+from app.extensions import redis_client
+from app.services.cache import cache_get, cache_set
+from app.services.circuit_breaker import CircuitBreaker
+from app.services.fishing_score import score_days
+from app.workers.pool import submit_task
+
+logger = logging.getLogger(__name__)
 
 # Open-Meteo: besplatan vremenski API, ne traži ključ.
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 TIMEOUT_SECONDS = 3
 FORECAST_DAYS = 5
+
+# Redis TTL-ovi (docs-local/API.md)
+CACHE_TTL_SECONDS = 30 * 60           # weather:<lat>:<lon>
+LAST_KNOWN_TTL_SECONDS = 7 * 24 * 3600  # weather_last:<lat>:<lon>
+
+# Koliko čekamo da worker proces izračuna ocenu
+WORKER_TIMEOUT_SECONDS = 5
+
+# Jedan osigurač za Open-Meteo, stanje je u Redisu pod cb:open-meteo
+breaker = CircuitBreaker(
+    redis_client, "cb:open-meteo", Config.CB_FAILURE_THRESHOLD, Config.CB_OPEN_SECONDS
+)
+
+
+def get_forecast(lat, lon):
+    """Prognoza sa ocenom za datu tačku.
+
+    Redosled: keš -> Open-Meteo (kroz circuit breaker) -> poslednji poznati podatak.
+    Vraća rečnik sa "stale": False/True, ili None ako prognoze nema nigde.
+    """
+    # Zaokruživanje na 2 decimale (~1 km), da obližnje lokacije dele keš
+    point = f"{round(lat, 2):.2f}:{round(lon, 2):.2f}"
+    cache_key = f"weather:{point}"
+    last_key = f"weather_last:{point}"
+
+    cached = cache_get(cache_key)
+    if cached is not None:
+        return {**cached, "stale": False}
+
+    if breaker.allow_request():
+        try:
+            forecast = fetch_forecast(lat, lon)
+        except WeatherError as error:
+            logger.warning("%s", error)
+            breaker.record_failure()
+        else:
+            breaker.record_success()
+            add_scores(forecast)
+            cache_set(cache_key, forecast, CACHE_TTL_SECONDS)
+            cache_set(last_key, forecast, LAST_KNOWN_TTL_SECONDS)
+            return {**forecast, "stale": False}
+
+    # API ne radi (ili je osigurač otvoren): poslednji poznati podatak
+    last = cache_get(last_key)
+    if last is not None:
+        return {**last, "stale": True}
+    return None
+
+
+def add_scores(forecast):
+    """Dodaje ocenu svakom danu i ukupnu ocenu (za danas, prvi dan)."""
+    try:
+        # Računanje ide u zaseban proces (zajednički ProcessPoolExecutor)
+        scores = submit_task(score_days, forecast["days"]).result(timeout=WORKER_TIMEOUT_SECONDS)
+    except Exception as error:
+        # Ako worker ne odgovori, računamo ovde, da korisnik ipak dobije ocenu
+        logger.error("Worker nije izračunao ocenu, računam u glavnom procesu: %r", error)
+        scores = score_days(forecast["days"])
+
+    for day, result in zip(forecast["days"], scores):
+        day["score"] = result["score"]
+        day["category"] = result["category"]
+
+    today = scores[0] if scores else {"score": None, "category": None, "recommendation": None}
+    forecast["score"] = today["score"]
+    forecast["category"] = today["category"]
+    forecast["recommendation"] = today["recommendation"]
 
 
 class WeatherError(Exception):
